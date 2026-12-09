@@ -1,0 +1,1481 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=1.06in,right=1.06in,top=0.92in,bottom=1.00in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage[section]{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{hyperref}
+\definecolor{inkblue}{RGB}{25,66,103}
+\definecolor{teal}{RGB}{12,103,104}
+\hypersetup{colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+  pdftitle={Adjacent-vertex-distinguishing total coloring in every degree},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdfsubject={Graph coloring (MSC 2020 05C15)}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\emergencystretch}{1.2em}
+\setcounter{secnumdepth}{1}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.75}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.77}
+\setlist[itemize]{leftmargin=1.6em,itemsep=.25em,topsep=.35em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\DeclareMathOperator{\mad}{mad}
+\newcommand{\avd}{\chi''_a}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\tikzset{center vertex/.style={circle,draw=inkblue,fill=white,line width=.8pt,
+  minimum size=5.8mm,inner sep=1pt}, tip vertex/.style={circle,fill=inkblue,inner sep=1.65pt},
+  blank edge/.style={teal,densely dashed,line width=1.05pt,-{Stealth[length=2mm]}},
+  color edge/.style={inkblue,line width=1.4pt}}
+\title{Adjacent-vertex-distinguishing total coloring in every degree}
+\author{\href{https://orcid.org/0009-0008-3096-1669}{Peiwei Wu}
+  \and \href{https://orcid.org/0009-0009-2486-2485}{Qian Peng}%
+  \thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}}}
+\date{December 9, 2026}
+\AtBeginDvi{\special{dvipdfmx:config z 0}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a proper total coloring, the palette of a vertex consists of its own color and those of its
+incident edges. We prove that every finite simple graph of maximum degree \(d\ge0\) has a proper total
+coloring that distinguishes the palettes of adjacent vertices using at most \(d+22\) colors. The bound is
+\(d+21\) for Class~1 graphs \((\chi'(G)=d)\) and \(d+20\) when an ordinary total coloring with \(d+4\) colors is
+available, in particular if \(d\ge128\) and \(\max\{3,\chi(G)\}-2\le\tfrac12+\sqrt{d/(32\log d)}\). An
+ordinary coloring obtained by augmenting paths of blank edges supplies the starting point. We select
+edges by exclusive or and erase random subsets of the choices at overloaded vertices. A reversible
+record of these erasures gives the bound in every degree. A direct two-bit adaptation of the
+Joret--Lochet marked matching also gives \(d+22\) for \(d\ge156{,}055\).
+
+Four-edge deletion patterns and Hall matchings from lists give successively smaller bounds, reaching
+\(d+13\) for \(d\ge6{,}880{,}606{,}970{,}309\). Rounding a sampled bipartite support gives \(d+12\)
+for \(d\ge2^{50}\) and \(d+11\) for \(d\ge2^{57}\). In the latter range the Class~1 and
+small-chromatic bounds are \(d+10\) and \(d+9\). More generally, the distinguishing and ordinary total
+chromatic numbers satisfy \(\avd(G)\le\chi''(G)+5\) for \(d\ge2^{57}\). Coker and Johannson obtained
+the corresponding bound with 84 extra colors for \(d\ge\exp(10^{58})\).
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} 05C15.\par
+\noindent\textit{Keywords.} Total coloring, adjacent-vertex-distinguishing coloring, entropy compression, bipartite rounding.
+
+\section{Introduction and main bounds}\label{sec:results}
+
+Let \(G=(V,E)\) be a finite simple graph, and write \(d=\Delta(G)\), with \(d=0\) for the null graph.
+A proper total coloring assigns colors to vertices and edges, with different colors on adjacent
+vertices, on edges sharing a vertex, and on an edge and either endpoint. For a coloring \(\varphi\),
+put
+\[
+ A(v)=\{\varphi(v)\}\cup\{\varphi(vw):w\in N(v)\}.
+\]
+It is \emph{adjacent-vertex-distinguishing} (AVD) if \(A(u)\ne A(v)\) for every \(uv\in E\). Write
+\(\avd(G)\) for the least number of colors in an AVD total coloring and \(\chi''(G)\) for the
+ordinary total chromatic number. We call a proper total coloring used as a starting point a \emph{seed}. Since
+\(|A(v)|=d_G(v)+1\), only adjacent vertices of equal degree need attention.
+
+Zhang, Chen, Li, Yao, Lu and Wang conjectured that \(\avd(G)\le d+3\) for connected simple graphs on
+at least two vertices \cite[Conjecture~3.1]{zhang}. Using a common alphabet on all components gives
+the equivalent assertion for finite simple graphs. Coker and Johannson proved that an absolute
+additive constant suffices, and obtained \(\avd(G)\le\chi''(G)+84\) for \(d\ge\exp(10^{58})\)
+\cite[\S5]{coker}. For ordinary total coloring the bound of Molloy and Reed is \(d+10^{26}\) for
+sufficiently large \(d\) \cite{molloy}. Controlling the number of new colors in the distinguishing
+step and constructing the ordinary seed are separate parts of the problem.
+
+\begin{theorem}\label{thm:main}
+Every finite simple graph of maximum degree \(d\) satisfies the bounds in Table~\ref{tab:main}. Each
+row applies at every integer degree from the indicated threshold onward. The second bound applies when
+\(\chi'(G)=d\) (Class~1). The last applies whenever \(\chi''(G)\le d+4\), in particular if \(d\ge128\)
+and, with \(k=\max\{3,\chi(G)\}\),
+\[
+             k-2\le \frac12+\sqrt{\frac{d}{32\log d}} .
+\]
+Here and throughout, \(\log\) denotes the natural logarithm. Independently of the seed size,
+\(\avd(G)\le\chi''(G)+5\) for \(d\ge2^{57}\).
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Upper bounds on \(\avd(G)\). The last column assumes an ordinary seed with at most \(d+4\) colors.}\label{tab:main}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+Minimum \(d\) & All simple graphs & Class~1 & \(d+4\) seed\\
+\midrule
+\(0\)                       & \(d+22\) & \(d+21\) & \(d+20\)\\
+\(11{,}655\)                & \(d+21\) & \(d+20\) & \(d+19\)\\
+\(12{,}557\)                & \(d+20\) & \(d+19\) & \(d+18\)\\
+\(14{,}958\)                & \(d+19\) & \(d+18\) & \(d+17\)\\
+\(23{,}567\)                & \(d+18\) & \(d+17\) & \(d+16\)\\
+\(341{,}626\)               & \(d+17\) & \(d+16\) & \(d+15\)\\
+\(4{,}191{,}050\)           & \(d+16\) & \(d+15\) & \(d+14\)\\
+\(96{,}775{,}830\)          & \(d+15\) & \(d+14\) & \(d+13\)\\
+\(6{,}474{,}525{,}340\)     & \(d+14\) & \(d+13\) & \(d+12\)\\
+\(6{,}880{,}606{,}970{,}309\) & \(d+13\) & \(d+12\) & \(d+11\)\\
+\(2^{50}\)                  & \(d+12\) & \(d+11\) & \(d+10\)\\
+\(2^{57}\)                  & \(d+11\) & \(d+10\) & \(d+9\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+There is also the independent bound \(\avd(G)\le\chi'(G)+\chi(G)\) \cite{coker}. Give a proper edge
+coloring and a proper vertex coloring disjoint alphabets. The label of each vertex distinguishes it
+from every neighbor, since it occurs on no edge. This gives \(d+2\) for bipartite graphs with an edge.
+At the other extreme, \(K_3\) needs five colors. Its three edge colors are distinct. With four colors,
+at most one vertex can take the fourth, so at least two vertices must take their opposite edge colors
+and see the same three colors. Two different fresh labels, together with the opposite color at the
+third vertex, attain five. Thus the least universal constant above \(d\) is between 3 and 22
+\cite{zhang,hulgan}.
+
+For \(d\ge4\), Vu\v{c}kovi\'c proved the upper bound \(2d-1\), and in general obtained
+\(\lceil(5d+8)/3\rceil\) \cite{vuckovic,huo}. The bound \(d+22\) strictly improves the former from
+\(d=24\) and the latter from \(d=30\). The respective equalities occur at \(d=23\) and at \(d=28,29\).
+At smaller degrees the respective published bounds are at least as strong.
+
+\paragraph{Why select edges?}
+Even on a tree, a proper coloring can have just one pair of equal adjacent palettes and admit no
+single recoloring that reduces that number. On a regular graph a spanning factor of the desired degree
+can leave quadratically many indistinguishable edges (Section~\ref{sec:examples}). We seek a subgraph
+\(H\) whose removal already distinguishes specified pairs on the old colors. Any proper coloring of
+\(H\) in fresh colors then preserves each old witness. Low-degree vertices can be treated at the end.
+
+Section~\ref{sec:seeds} gives seeds with \(d+6,d+5,d+4\) colors for the three columns of
+Table~\ref{tab:main}. Section~\ref{sec:parity} uses reciprocal cancellation to bound the cost of the
+distinguishing step by 16. Sections~\ref{sec:patterns}--\ref{sec:support} exploit the short edge
+configurations forced by an equality to reduce this cost to five. Section~\ref{sec:marked} gives a
+different conversion, in which some equalities survive selection and one final matching resolves them.
+
+\section{Cleanup and ordinary total colorings}\label{sec:seeds}
+
+\begin{lemma}[Cleanup]\label{lem:cleanup}
+Let \(K=d+C\) and \(h=\lceil K/2\rceil\). Suppose a proper total coloring from \(K\) available colors
+distinguishes all adjacent equal-degree vertices of degree at least \(h\). Changing only labels at
+vertices of degree below \(h\) gives an AVD total coloring.
+\end{lemma}
+\begin{proof}
+Process the low-degree vertices in any order. At \(v\) of degree \(j<h\), exclude the set \(S\) of its
+\(j\) incident edge colors. For a neighbor \(w\), equality \(S\cup\{c\}=A(w)\) is possible for at most
+one \(c\notin S\). If such a \(c\) exists, the label of \(w\) belongs to \(S\cup\{c\}\). Otherwise it
+suffices to exclude the label of \(w\). Thus each neighbor excludes at most one further color for
+equality and properness together. Since \(2j<K\), a color remains. Every later change at an endpoint
+again checks that edge. High--high palettes are unchanged, and unequal degrees distinguish themselves.
+This also covers \(h>d\). The counting argument is that of Coker and Johannson
+\cite[Proposition~3.1]{coker}.
+\end{proof}
+
+A proper vertex coloring and a proper edge coloring on the same alphabet can conflict at many
+incidences of a vertex. Erase a conflicting edge and regard the endpoint whose label caused the
+conflict as its owner. This gives at most one outgoing blank per vertex, but the incoming load can be
+large. The following augmentation moves a blank away from an overloaded head while keeping the
+multiplicity of every incoming label at most two after each augmentation.
+
+\begin{lemma}[Ordinary seed]\label{lem:seed}
+Every finite simple graph of maximum degree \(d\) has a proper total coloring with at most \(d+6\)
+colors. If \(G\) is Class~1, then \(d+5\) colors suffice.
+\end{lemma}
+\begin{proof}
+Use Vizing's theorem to color the edges in \(P=\{0,\ldots,d\}\), and choose a proper vertex coloring
+\(f\) in \(P\) greedily. Erase each edge whose color equals an endpoint label and direct the blank
+edge from that endpoint. Its owner is unique since the vertex labels are proper. Each vertex owns at
+most one blank, and the labels of incoming tails at a given head are initially distinct. If
+\(I(v),o(v)\) are the incoming and outgoing loads, the number of old colors free at \(v\), excluding
+\(f(v)\), is
+\[
+              d-d_G(v)+I(v)+o(v).
+\]
+
+Between augmentations maintain the invariant that each incoming label has multiplicity at most two at
+a head. Choose a root \(s\) with \(I(s)>4\), and a free old color \(c\) there. Freeze the matching of
+\(c\)-edges and the directed blanks during the search. A head \(h_0\ne s\) reached along a matched
+edge \(ph_0\) would receive a blank owned by \(p\), whose label differs from \(c\). Stop there if
+\(I(h_0)<4\) and the arriving label occurs fewer than twice among the incoming tails. If the label
+already occurs twice, offer its two tails as pivots. In the other nonterminal case offer all incoming
+tails whose label differs from \(c\). Use this last rule at the root.
+
+Each exhausted head offers at least two distinct pivots. The two tails of a saturated label are
+eligible because their label is the arriving label. In the other case the head has load at least four
+(at least five at the root), and at most two tails carry \(c\). At any fresh pivot, stop if it has no
+matched edge. Otherwise visit the pivot and its mate as a pair and explore the mate as a new head. The
+visited set consists of the unmatched root and whole matched pairs, so the mate of a fresh matched
+pivot is fresh. If the search stalled after exhausting \(b\) heads, it would have visited the root and
+\(b-1\) pairs, only \(2b-1\) vertices. All offered pivots would be visited. The offers at different
+heads are disjoint by unique ownership, giving at least \(2b\) distinct pivots. This contradiction
+supplies a simple search path.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=0.75cm,font=\small]
+\foreach \x/\name/\lab in {0/s/s,1/p/p_1,2/h/h_1,3/q/p_2,4/t/h_2}
+  \node[center vertex] (\name) at (\x,0) {$\lab$};
+\draw[blank edge] (p)--(s);
+\draw[color edge] (p)--node[above] {\(c\)}(h);
+\draw[blank edge] (q)--(h);
+\draw[color edge] (q)--node[above] {\(c\)}(t);
+\foreach \x/\name/\lab in {0/S/s,1/P/p_1,2/H/h_1,3/Q/p_2,4/T/h_2}
+  \node[center vertex] (\name) at (\x,-1.25) {$\lab$};
+\draw[color edge] (P)--node[below] {\(c\)}(S);
+\draw[blank edge] (P)--(H);
+\draw[color edge] (Q)--node[below] {\(c\)}(H);
+\draw[blank edge] (Q)--(T);
+\node[anchor=east] at (-.33,0) {Before};
+\node[anchor=east] at (-.33,-1.25) {After};
+\end{tikzpicture}
+\caption{A two-pivot augmentation ending at a receiving head. Dashed arrows point from the owner of a blank to its head. The two pivots retain ownership, \(s\) loses one incoming blank, and \(h_1\) exchanges tails.}\label{fig:augment}
+\end{figure}
+
+Replay the path from the root (Figure~\ref{fig:augment}). At a matched pivot remove its \(c\)-edge,
+color its outgoing blank with \(c\), and transfer the blank to the removed edge with the same owner.
+Color \(c\) is free at the root and the preceding move frees it at each successive head. Every head
+beyond the root and every matched pivot initially lies on a \(c\)-edge. The search excludes label
+\(c\) at every pivot, including an unmatched one. The heads and pivots are distinct, so the colored
+part stays proper.
+
+\emph{Receiving head.} At the final mate the original load was at most three, and at most one incoming
+tail had the arriving label. After the move its load is at most four and that multiplicity at most
+two.
+
+\emph{Unmatched pivot.} The final pivot has no \(c\)-edge. Coloring its outgoing blank with \(c\)
+consumes that blank. Its head loses its tail, at the root or in exchange for the preceding tail at an
+intermediate head.
+
+In either case the root loses one incoming tail. Each intermediate head exchanges one tail for
+another, with equal labels whenever the arriving label was saturated. An intermediate multiplicity can
+briefly be three, but it is at most two after the exchange. The excess \(\sum_v\max\{I(v)-4,0\}\)
+decreases by exactly one.
+
+At termination the blank graph has maximum degree five and outdegree at most one. Every connected
+component is a tree or is unicyclic, since it has at most as many edges as vertices. Five fresh colors
+suffice. In a tree, color away from any root. In a unicyclic component, color the cycle with two or
+three colors, according to its parity, and then extend down its branches. This gives \(d+6\) colors in
+total.
+
+For Class~1 start with the edges in \(P\setminus\{0\}\). The count of free colors at an overloaded
+root is at least five, so we can always choose \(c\ne0\). No zero-labeled vertex ever owns a blank,
+because ownership can only be retained or lost. A blank tree has one sink by the edge count. Root it
+there and give its at most four incident edges four fresh colors. At all nonsinks, the four colors and
+zero are available, subject to exclusion of the parent edge color. A unicyclic component has no sink
+and every label there is nonzero, so its edges have the same five available colors. This uses \(d+5\)
+colors and includes isolated vertices. The construction chooses its own vertex labels and proves the
+extension directly. Henderson, Hilton and Jothi study the related prescribed-list approach
+\cite{henderson}.
+\end{proof}
+
+A different seed is available when few colors suffice for the vertices. The aim is to use the vertex
+alphabet on about \(k-2\) edges at each vertex. A cut of a regular enlargement supplies those edges
+with almost constant degree, and their bipartite structure permits the use of different lists at
+different edges.
+
+\begin{lemma}[Small-chromatic seed]\label{lem:small}
+Let \(d\ge128\) and \(k=\max\{3,\chi(G)\}\). If \(k-2\le\tfrac12+\sqrt{d/(32\log d)}\), then
+\(\chi''(G)\le d+4\).
+\end{lemma}
+\begin{proof}
+Take two copies of the graph and match each deficient vertex to its twin. Shift a proper
+\(k\)-coloring cyclically on the second copy. Each new matching edge is proper and each positive
+deficit drops by one. Repeat until the graph is \(d\)-regular. This preserves simplicity and an
+original copy. An ordinary total coloring restricts to that copy, even though a distinguishing witness
+could be lost on restriction.
+
+Choose independent fair bits on the vertices of the regular graph and keep edges across the resulting
+cut. Conditional on the bit at a vertex, its crossing degree has distribution \(\mathrm{Bin}(d,1/2)\).
+For \(j\) fair trials the centered exponential moment is \(\cosh(\lambda/2)^j\le\exp(j\lambda^2/8)\),
+giving
+\[
+  \Pr\bigl(|\mathrm{Bin}(j,1/2)-j/2|>s\bigr)\le 2\exp(-2s^2/j).
+\]
+With \(s=\sqrt{2d\log d}\), the failure probability at each vertex is at most \(2d^{-4}\). Its event
+shares a vertex bit with at most \(d^2\) other events. The local lemma recalled in
+Section~\ref{sec:support} applies since \(6(d^2+1)<d^4\). Fix a cut with every crossing degree between
+\(d/2-s\) and \(d/2+s\).
+
+Write \(r=k-2\) and give every crossing edge weight \(r/(d/2+s)\). For \(d\ge128\), \(8\log d<d\),
+hence \(d/2-s>0\). Our hypothesis on \(r\) is exactly \(2rs\le d/2+s\). The edge weights are at most
+one and the weighted degree at every vertex belongs to \([r-1,r]\), since
+\[
+              r\,\frac{d/2-s}{d/2+s}\ \ge\ r-1 .
+\]
+By the \hyperref[sec:round]{bipartite rounding argument in Section~\ref*{sec:support}}, obtain a
+subgraph with degrees \(r-1,r\). On each of its edges take the list of \(r\) vertex colors left after
+excluding the two endpoint labels. Galvin's bipartite list-edge theorem \cite{galvin} gives a proper
+coloring from these lists. For clarity we include the argument.
+
+First color the edges of this bipartite subgraph in \(r\) base colors. Add isolated vertices to
+equalize the sizes of its parts. Their total deficits from \(r\)-regularity are equal, so we can pair
+deficit units across the parts, allowing parallel edges. In an \(r\)-regular bipartite multigraph
+Hall's inequality follows by counting incidences. Successively removing perfect matchings gives the
+base coloring on restriction. Order incident base colors by increasing preference on one part and
+decreasing preference on the other. In the line graph of the original subgraph direct each adjacency
+toward the preferred edge at the shared endpoint. An edge of base color \(i\) has outdegree at most
+\((i-1)+(r-i)=r-1\).
+
+On any subset of the edges the two preferences admit a stable matching. Each left vertex proposes in
+order and each right vertex retains its favorite offer, rejecting any inferior or displaced offer.
+After finitely many proposals, consider an omitted edge. If its left endpoint never proposed along it,
+that endpoint is matched to a preferred edge. If a proposal was rejected or displaced, its right
+endpoint retained a better offer and could only improve thereafter. Thus each
+induced subdigraph has an independent set to which every outside vertex sends an arc. Given lists
+longer than outdegrees, choose a color and obtain such a set on the edges listing it. Give its edges
+that color, remove them and delete the color from the other lists. Each remaining edge losing a color
+also loses an outgoing neighbor, preserving the strict inequality. Induction gives the desired list
+coloring, including the case \(r=1\).
+
+The complementary graph has maximum degree at most \(d-r+1\). By Vizing it takes \(d-r+2\) colors
+disjoint from the vertex alphabet. The total is \(k+d-r+2=d+4\). Restriction finishes the proof.
+\end{proof}
+
+\section{Selection in every degree}\label{sec:parity}
+
+Fix \(a\in\{6,5,4\}\) and a seed with at most \(d+a\) colors. Put \(C=a+16\), \(K=d+C\), and
+\(h=\lceil K/2\rceil\). Vertices of degree at least \(h\) are \emph{high}. Each high vertex chooses
+\(t\) distinct neighbors, with \(t=3\) or \(4\). Select \(uv\) precisely when exactly one of its
+endpoints chooses the other. Write \(H\) for the selected graph and \(A_H(v)\) for the \emph{retained}
+palette, consisting of the vertex label and the colors on incident edges outside \(H\). If \(A_H(u)\ne
+A_H(v)\), the difference persists after coloring \(H\) with fresh colors.
+
+Restricting choices to a fixed outgoing half-neighborhood makes remote collisions easy to count, but
+the smaller pool can make the record count exceed the number of inputs, even at \(d=389\). Exclusive
+or allows every neighbor to be a candidate. On a coincident pair of retained palettes a deleted edge
+determines one parity bit, which can be inverted as soon as its incoming choice is known. At an
+overloaded head, erasing only a random subset of the prior choices controls the cost of recording
+their owners.
+
+Use either a single variable per high vertex \(u\), with values the unordered \(t\)-subsets of
+\(N(u)\) (model~S), or \(t\) numbered slots at \(u\), each choosing one neighbor (model~O). In O
+reject duplicate choices first. The incoming load counts \emph{all} choices, including reciprocal ones
+that will cancel. Cap it at \(q=16-t\). Then \(\Delta(H)\le16\), and orienting each edge from its
+unique chooser gives outdegree at most \(t\).
+
+\subsection{The cost of edge coloring}\label{sec:budget}
+
+Every subgraph \(J\) of a graph oriented with outdegree at most \(t\) satisfies \(|E(J)|\le t|V(J)|\).
+Its maximum average degree \(\mad(H)\) is therefore at most \(2t\), and it is \(2t\)-degenerate. We
+give the edge-coloring details because the last list construction will use seven colors when \(t=2\).
+
+\begin{proposition}\label{prop:budget}
+Assume \(\Delta(H)\le L\) for a finite simple graph \(H\). If \(H\) is \(k\)-degenerate and
+\(L\ge2k\), then \(H\) has an \(L\)-edge coloring. If \(\mad(H)\le 2t\) for a positive integer \(t\),
+the same conclusion holds for \(L=4t-1\).
+\end{proposition}
+\begin{proof}
+If \(\Delta(H)<L\), Vizing's theorem suffices. Otherwise a minimal obstruction, after discarding
+isolated vertices, is an edge-critical graph of maximum degree \(L\) requiring \(L+1\) colors.
+Vizing's adjacency lemma \cite{vizing,bruhn} says that for each ordered edge \(xy\) of this graph,
+\(x\) has at least \(L-d(y)+1\) neighbors of degree \(L\) other than \(y\). In the \(k\)-degenerate
+case, choose among the vertices of degree greater than \(k\) a vertex \(x\) with at most \(k\)
+neighbors in that set. For \(k\ge1\) this set is nonempty since \(L\ge2k\), and its induced graph is
+again \(k\)-degenerate. The edgeless case is immediate. Then \(x\) has a neighbor of degree at most
+\(k\). The adjacency lemma forces at least \(L-k+1>k\) full-degree neighbors, a contradiction.
+
+For \(L=4t-1\), let \(X\) consist of the vertices of degree greater than \(2t\) in the critical
+subgraph. It contains a full-degree vertex. If \(x\in X\) has fewer than \(2t\) neighbors in \(X\), a
+neighbor \(y\) outside \(X\) forces at least \(L-d(y)+1\ge2t\) full-degree neighbors of \(x\). Thus
+the minimum degree within \(X\) is at least \(2t\), and the maximum-average-degree bound gives exactly
+\(2t\) neighbors in \(X\) at each of its vertices. On an edge from \(X\) to a low vertex the same
+inequality now forces the low degree to be exactly \(2t\). Two low vertices cannot be adjacent, since
+\(d(x)+d(y)\ge L+2=4t+1\) on a critical edge by the adjacency lemma. Every low vertex therefore has
+degree \(2t\), and \(X\ne\varnothing\), contradicting the average-degree bound on the whole critical
+subgraph.
+\end{proof}
+
+In particular an outdegree bound \(t\) and \(\Delta(H)\le L\) suffice for \(L\ge4t\), as used here
+with \(L=16\). For comparison, Woodall's lower bound \(2(L+1)/3\) on the average degree of an
+edge-\(L\)-critical simple graph (\(L\ge2\)) gives the sufficient budget \(L\ge3t\). This first bound
+is preserved by the erratum \cite{woodall,erratum}. Thus the budgets \(12,15,18\) work for
+\(t=4,5,6\), respectively, including equality of the maximum degree with the budget.
+
+Consider the smaller proposed budget \(\max\{\Delta(H),2t+1\}\). Take two copies of \(K_{2t+1}\), join
+corresponding vertices by a perfect matching, and subdivide each matching edge once. Each original
+vertex has \(2t\) full-degree neighbors, and each subdivision vertex has two. The full-neighbor
+inequalities hold on every edge. The clique edges of a subgraph contribute at most \(t\) times its
+number of original vertices, and each subdivision vertex adds at most two edges. Hence \(|E(J)|\le
+t|V(J)|\) for \(t\ge2\). The example satisfies both necessary conditions at the proposed budget.
+Whether a given graph admits that edge coloring is a further question.
+
+\subsection{Assignments, erasures and reconstruction}
+
+Fix orders on vertices, variables and alternatives. Assign the first unset variable uniformly. Test
+only edges between equal-degree high vertices. Such an edge is \emph{ready} when all variables at its
+endpoints and their high neighbors have been assigned. At a step with current owner \(u\), test
+duplicates, then overloads, then equal retained palettes on ready edges (collisions), giving incident
+collisions priority. Resolve all ties deterministically. The only further randomness will be the
+choice of a subset at an overload.
+
+\begin{itemize}
+\item \emph{Duplicate (O).} Erase only the current slot. Record one of at most \(t-1\) siblings that
+has the same value.
+\item \emph{Overload.} If the assignment overloads \(z\), then exactly \(q\) other owners chose \(z\).
+Erase the current variable and those of \(r\) uniformly chosen other owners there, with \(0\le r\le
+q\). In O erase just each slot that chose \(z\). Record \(z\), the \(r\) owners and their slot indices
+where applicable. In S also record the other \(t-1\) choices at \emph{each} erased variable.
+Conditional on the assignment, each particular erased subset has probability \(1/\binom qr\). Removing
+the current variable also repairs every simultaneous new overload.
+\item \emph{Incident collision \(uw\).} Erase all variables at \(u\). Record \(w\), and in O the
+permutation giving the slot order of the recovered neighbors.
+\item \emph{Remote collision.} Choose a newly ready colliding edge \(zv\) with \(z\in N(u)\), \(v\in
+N(z)\setminus\{u\}\) and \(u\notin\{z,v\}\). Such a \(z\) exists by readiness. Erase the current
+variable and every variable at \(v\). Record \(z,v\), the current value and, in O, the slot
+permutation at \(v\).
+\end{itemize}
+
+If all tests pass, retain the assignment. Erasure can only decrease loads. Every new failure depended
+on the current assignment, and each affected ready edge becomes unready when a determining variable is
+erased. Previously valid, still-ready edges retain their palettes. This proves the invariants at each
+prefix.
+
+Read the domains of assignment \emph{forward}. The previous domain determines the first unset
+variable, and the record identifies all the erased variables without using their values. Read the
+values \emph{backward} from the terminal partial state. For a collision let \(v\) be the erased
+endpoint and \(w\) its reference. Ignore the color of \(vw\) at both ends. For each other \(vx\),
+absence of its old color at \(w\) determines whether \(vx\) was deleted at \(v\). Each color has a
+unique occurrence at \(v\) because the seed is proper. Taking exclusive or with the known choice from
+\(x\) gives the choice from \(v\). Its \(t\)-element cardinality determines whether to include \(w\),
+even if \(w\) chose \(v\). Restore the recorded permutation in O. At a remote collision first restore
+the recorded current value. At an overload insert \(z\) in each recorded remainder. A duplicate copies
+its sibling and an accepted value is in the state. Finally remove the newly assigned variable. This
+recovers the primary inputs and the particular random erasure subsets.
+
+\subsection{Record weights}
+
+At an owner of degree \(i\), let \(s_i=\binom it\) in S and \(s_i=i\) in O, and give its variable
+weight \(\lambda_i\ge1\). Write \(s_w,\lambda_w\) for these quantities at the owner of a variable
+\(w\). For a step at degree \(i\), give its record the factor
+\[
+             \lambda_i^{-1}\prod_{w\ \mathrm{erased}}\frac{\lambda_w}{s_w}
+\]
+times the conditional erasure probability in the overload case. If \(w\) is assigned \(N_w\) times, is
+erased \(D_w\) times and has final occupancy \(e_w\in\{0,1\}\), then \(N_w=D_w+e_w\). Including a
+terminal factor \(\lambda_w/s_w\) when occupied gives
+\[
+        \lambda_w^{-N_w}(\lambda_w/s_w)^{D_w+e_w}=s_w^{-N_w}.
+\]
+Thus the product of the record and terminal factors is exactly the input probability, including the
+random subset choices. The terminal factors have the uniform sum bound
+\[
+  \sum_{\text{terminal states}}\ \prod_{w\ \mathrm{occupied}}\frac{\lambda_w}{s_w}
+        \ \le\ \prod_w (1+\lambda_w).
+\]
+Indeed, absence contributes one, while summation over the \(s_w\) possible values cancels the occupied
+denominator. The forward domains determine the possible record branches. If their factors at every
+prefix sum to at most \(\rho<1\), then the total product weight of records of length \(T\) is at most
+\(\rho^T\). Reverse reconstruction bounds the probability of a run of at least \(T\) steps by
+\(\rho^T\prod_w(1+\lambda_w)\). In particular, on each finite graph the algorithm terminates almost
+surely.
+
+Take \(\lambda_i=y[1+\sigma(i-h)/h]\) with \(y\ge1\), \(0\le\sigma\le1\), so that \(\lambda_i/i\le
+y/h\). For a head of degree \(j>q\) set
+\[
+ U(j)=\min_{0\le r\le q}\frac{\binom{j-1}{r}}{\binom qr}(ty/h)^r,
+ \qquad U(j)=0\quad\text{for }j\le q .
+\]
+Here the minimum is taken over integers. For example, at a specified overloaded head \(z\), summing
+the current factor over S-subsets containing \(z\) gives \(\binom{i-1}{t-1}/\binom it=t/i\). Each
+other erased owner of degree \(i'\) contributes \(\lambda_{i'}t/i'\le ty/h\). In O the current slot
+contributes \(1/i\), and each additional owner has at most \(t\) possible slots, each contributing at
+most \(y/h\). There are at most \(\binom{j-1}{r}\) owner sets, each with conditional erasure
+probability \(1/\binom qr\). Choose a minimizing \(r\) from the head degree \emph{before} drawing the
+subset. The contributions for this head are at most \(tU(j)/i\) in S and \(U(j)/i\) in O.
+
+The terms from acceptance, duplicates and incident collisions sum to at most \(B(i)\). For a head of
+degree \(j\ge h\), \(R(j)\) bounds its remote contribution. Their values are
+\[
+\begin{array}{@{}c@{\qquad}l@{\qquad}l@{}}
+\toprule
+ & B(i) & R(j)\\
+\midrule
+\mathrm S & 1/\lambda_i+i/\binom it & (j-1)\lambda_j/\binom jt\\[2pt]
+\mathrm O & 1/\lambda_i+(t-1)/i+t!(\lambda_i/i)^{t-1}
+           & (j-1)t!(\lambda_j/j)^t\\
+\bottomrule
+\end{array}
+\]
+Acceptance costs \(1/\lambda_i\). A duplicate in O costs \((t-1)/i\). For an incident collision there
+are at most \(i\) references. Erasing the current subset in S gives \(i/\binom it\). In O erasing all
+\(t\) slots and logging a permutation gives \(i\,t!(\lambda_i/i)^t/\lambda_i=t!(\lambda_i/i)^{t-1}\).
+
+For a remote collision the recorded current value contributes \(s_i(\lambda_i/s_i)/\lambda_i=1\). Each
+head of degree \(j\) has at most \(j-1\) possible partners. The erased partner also has degree \(j\),
+giving \(R(j)\) in the display. Sum over the \(i\) possible heads, using their largest combined
+contribution. A sufficient certificate, for every \(h\le i\le d\), is
+\begin{equation}\label{eq:parity}
+ B(i)+\max_{h\le j\le d}\{iR(j)+\eta U(j)\}<1,
+ \qquad \eta=\begin{cases}t&\mathrm S,\\1&\mathrm O.\end{cases}
+\end{equation}
+A lower-degree head has no remote term and its load term is bounded by that at \(h\). Keeping \(j\)
+common to \(R(j)\) and \(U(j)\) retains the equal-degree information that would be lost by maximizing
+each contribution separately.
+
+\subsection{Finite certificates and the ordered-slot tail}\label{sec:finite}
+
+For \(d<C\), all vertices are low and Lemma~\ref{lem:cleanup} suffices. For \(C\le d<2000\) use the
+witnesses in Table~\ref{tab:profiles}. Each entry gives the first degree of an interval and the tuple
+\((\text{model},t,100y,4\sigma)\) used throughout it.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Piecewise constant witness parameters for \eqref{eq:parity}. Each column ends at degree \(1999\).}\label{tab:profiles}
+\begin{tabular}{@{}rl@{\qquad}rl@{\qquad}rl@{}}
+\toprule
+\multicolumn{2}{c}{\(a=6\)} & \multicolumn{2}{c}{\(a=5\)} & \multicolumn{2}{c}{\(a=4\)}\\
+\cmidrule(r){1-2}\cmidrule(lr){3-4}\cmidrule(l){5-6}
+\(d\)&Tuple&\(d\)&Tuple&\(d\)&Tuple\\
+\midrule
+22&\((\mathrm S,4,129,2)\)&21&\((\mathrm S,4,135,2)\)&20&\((\mathrm S,4,135,2)\)\\
+38&\((\mathrm S,3,177,4)\)&35&\((\mathrm S,4,120,2)\)&34&\((\mathrm S,4,120,2)\)\\
+46&\((\mathrm S,3,159,4)\)&39&\((\mathrm S,3,168,4)\)&36&\((\mathrm O,4,135,0)\)\\
+66&\((\mathrm S,3,141,2)\)&53&\((\mathrm S,3,153,2)\)&40&\((\mathrm S,3,165,4)\)\\
+106&\((\mathrm S,3,126,2)\)&77&\((\mathrm S,3,132,2)\)&52&\((\mathrm S,3,153,2)\)\\
+160&\((\mathrm O,3,132,1)\)&129&\((\mathrm O,3,132,1)\)&72&\((\mathrm S,3,135,2)\)\\
+&&&&114&\((\mathrm S,3,123,2)\)\\
+&&&&152&\((\mathrm O,3,129,1)\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For fixed \(j\) the left side before maximization is convex in \(i\). The reciprocal of the positive
+affine function \(\lambda_i\) is convex. The term \(i/\binom it\) is a constant times a product of
+positive reciprocal linear factors, hence is log-convex. The term \((\lambda_i/i)^{t-1}\) is a
+polynomial in \(1/i\) with nonnegative coefficients. The remaining terms are constant, affine, or
+positive multiples of \(1/i\). It is enough to check \(i=h,d\).
+
+Split the \(j\)-interval at \(h+\lfloor m(d-h)/8\rfloor\), \(0\le m\le8\). On each subinterval use
+\(R\) at the lower end and \(U\) at the upper end, including a singleton when \(h=d\). Indeed, \(U\)
+is nondecreasing in \(j\) term by term before taking the minimum. The ratio of the terms indexed by
+\(r+1,r\) in that minimum is
+\[
+                 \frac{j-1-r}{q-r}\,\frac{ty}{h}.
+\]
+It is nondecreasing in \(r\) for \(j>q\), so the minimum is found at the first nondecreasing step or
+at \(q\). In S, \(R(j)\) is the product of the nonincreasing factors \(\lambda_j/j\) and
+\(j(j-1)/\binom jt\). The O rows use \(\sigma=0\) or \(1/4\). At \(1/4\) the logarithmic derivative is
+\[
+         \frac1{j-1}-\frac{3ht}{j(3h+j)}<0
+         \qquad (h\le j\le2h,\ h\ge20,\ t\ge3),
+\]
+since \(j(3h+j)\le5hj<3ht(j-1)\). At zero slope \((j-1)/j^t\) decreases directly.
+
+Rational evaluation gives strict inequality at all \(1978+1979+1980=5937\) degree/seed pairs. The
+eight-part partition gives its largest upper bound at \(d=158\) for \(a=6\), at \(d=51\) for \(a=5\),
+and at \(d=112\) for \(a=4\). In that order the bounds round to \(0.99983832\), \(0.99882450\), and
+\(0.99990663\). At the same degrees, direct maximization over integer \(i,j\) gives \(0.99662502\),
+\(0.99007070\), and \(0.99523183\).
+
+For \(d\ge2000\), use O with \(t=3,q=13,r=6,y=121/100,\sigma=0\). Write \((m)_r=m(m-1)\cdots(m-r+1)\).
+Since \(h\ge d/2\), the duplicate term is at most \(4/d\), the incident term at most \(24y^2/d^2\),
+and the overload term at most \((6y)^6/(13)_6\). Using \(i,j-1\le d\) and \(j\ge h\) bounds the remote
+term by \(48y^3/d\). Thus it suffices that
+\[
+       \frac1y+\frac{(6y)^6}{(13)_6}
+         +\frac{4+48y^3}{d}+\frac{24y^2}{d^2}<1 .
+\]
+At \(2000\) the value is \(0.98948661\) to eight decimals, and the error terms decrease.
+
+For any proper seed, the cutoff for 16 additional colors still satisfies \(h\ge d/2\). If \(h>d\),
+cleanup suffices. Otherwise \((j-1)/j^3\le1/h^2\) gives the sharper remote bound \(24y^3/d\). With
+\(y=1197/1000\), the expression
+\[
+       \frac1y+\frac{(6y)^6}{(13)_6}
+         +\frac{4+24y^3}{d}+\frac{24y^2}{d^2}
+\]
+is \(1.00005594\) at \(844\) and \(0.99999250\) at \(845\), rounded. It decreases thereafter. Hence
+\(\avd(G)\le\chi''(G)+16\) for \(d\ge845\). For each of the three seeds, the finite certificates and
+the tail yield a selected \(H\) that separates the tested palettes. Proposition~\ref{prop:budget}
+colors \(H\) in 16 fresh colors and Lemma~\ref{lem:cleanup} finishes the first row of
+Theorem~\ref{thm:main}.
+
+\subsection{Comparison with fixed pools in a balanced orientation}\label{sec:fixed}
+
+Fix \(C=32\), \(32\le d\le1999\), and \(h=\lceil(d+32)/2\rceil\). In a balanced orientation,
+constructed in Section~\ref{sec:lists}, give each high vertex \(u\) a pool \(P_u\) of \(b=\lfloor
+h/2\rfloor\) outgoing neighbors. At most \(D=\lceil d/2\rceil\) pools contain any vertex. Each
+variable chooses a \(t\)-subset of its pool, with alphabet size \(s=\binom bt\). Set
+\(q=26-t-\mathbf{1}_{\{4t>26\}}\). When \(4t\le26\), Proposition~\ref{prop:budget} gives a budget of
+26 fresh colors. Otherwise \(t+q=25\), leaving a color for the application of Vizing's theorem.
+
+For these fixed pools, a tested edge \(vw\) is ready when its two endpoint variables and every
+variable whose pool contains \(v\) or \(w\) have been assigned. These determine both retained
+palettes. A remote assignment at \(u\) can finish \(vw\) only when one endpoint belongs to \(P_u\).
+There are at most \(b\) choices there, then \(d-1\) partners other than \(u\). Recording the current
+value gives at most \(b(d-1)s\) remote records. This counts all \(b\) pool members, even those outside
+the chosen subset. Under the broader readiness convention of \eqref{eq:parity}, all \(d\) neighbors
+could matter.
+
+An incident collision costs at most \(d\) records by reconstructing the choices off the shared edge
+and then using the subset size. At an overload erase the current owner and all \(q\) others. If
+\(D>q\), specifying the head, the others, and the \(t-1\) remaining choices of each erased variable
+gives at most
+\[
+             b\binom{D-1}{q}\binom{b-1}{t-1}^{q+1}
+\]
+records. If \(D\le q\), an overload is impossible. With common weight \(y\ge1\) the scalar test is
+\(1/y+A+By+Ly^q<1\). The two choices of coefficients are
+\[
+\begin{array}{@{}l@{\qquad}ccc@{}}
+\toprule
+ & A\ \text{(incident)} & B\ \text{(remote)} & L\ \text{(load, }D>q\text{)}\\
+\midrule
+\text{Naive} & 2d/s & bd/s & t\binom Dq(t/b)^q\\[2pt]
+\text{Tightened} & d/s & b(d-1)/s & t\binom{D-1}{q}(t/b)^q\\
+\bottomrule
+\end{array}
+\]
+Both use \(L=0\) for \(D\le q\). To obtain the tightened coefficients, a record erasing \(k\)
+variables has weight \(y^{k-1}/s^k\). Use \(k=1,2,q+1\) respectively and \(\binom{b-1}{t-1}/s=t/b\).
+The naive counts allow two incident records per neighbor, \(d\) partners at a remote center, and a
+choice of \(q\) other owners from \(D\) possibilities. Both calculations require the common pool size.
+Orienting all high--low edges out of the high vertices can direct \(d\) candidates into a single low
+vertex.
+
+Minimize over \(1\le t<b\) with \(q\ge1\), and \(y\ge1\). At \(t=b\) the incident term alone is at
+least one, and \(q=0\) is incompatible with high vertices making choices. At \(d=389\), both minima
+occur at \(t=4\). The naive minimum lies between \(1.00544506755\) and \(1.00544506763\), and the
+tightened one between \(1.00021522888\) and \(1.00021522896\). Thus even the tightened estimate
+exceeds one. For \(32\le d\le1999\) the naive test fails at 68 degrees between 373 and 450, including
+all 42 integers from 389 through 430. The tightened test fails at 40 degrees between 389 and 442,
+including 34 of those 42. Rational evaluations give upper bounds and supporting tangents of the convex
+objective in \(y\) give lower bounds. These failures concern only this scalar certificate.
+Equation~\eqref{eq:parity} gives the \(d+22\) bound throughout the same range.
+
+Larger degree-dependent pools can help at large vertices, but at degree \(h\) a balanced orientation
+only guarantees \(\lfloor h/2\rfloor\) outgoing edges. On a regular component, the average outdegree
+is half the degree. Shrinking uniform pools also shrinks the alphabet. For \(t=2\) the tightened
+remote term alone is \(2(d-1)y/(b-1)>1\). Two choices become effective in Section~\ref{sec:lists} by
+recording a completed edge configuration and in Section~\ref{sec:marked} by allowing a matching of
+unresolved equalities.
+
+\section{Forbidden edge-deletion configurations}\label{sec:patterns}
+
+A pair of identical retained palettes determines which colors disappeared on both sides. With two
+deletions at each tested endpoint, four color occurrences suffice to witness the equality. Sometimes
+two occurrences are the same physical edge. Counting physical edges is essential when the choices will
+be made on a common sampled support.
+
+\begin{lemma}[Four-edge lemma]\label{lem:four}
+For each tested edge \(uv\) joining equal-degree high vertices, there is a family of sets of three or
+four physical edges. If \(H\) deletes at least two edges at each tested endpoint and
+\(A_H(u)=A_H(v)\), it contains one of the sets for \(uv\). Over all tested pairs, each physical edge
+belongs to at most \(3d\) three-edge configurations and at most \(2d^2\) four-edge configurations,
+counting multiplicities across pairs.
+\end{lemma}
+\begin{proof}
+Let \(A=A(u)\), \(B=A(v)\) and \(a=|A\setminus B|=|B\setminus A|\). Each color has a unique occurrence
+at each endpoint where it appears. Fix an order on the colors. In each of the following choices
+discard any candidate requiring deletion of a vertex label.
+\begin{itemize}
+\item If \(a=0\), take any two common colors and require both occurrences of each.
+\item If \(a=1\), require the two exclusive occurrences and both occurrences of any one common color.
+\item If \(a\ge2\), fix the first two exclusive colors on each side and require their four occurrences.
+\end{itemize}
+In a collision every exclusive occurrence must disappear. The common deletions must agree, and the
+two-deletion hypothesis supplies the required common colors in the first two cases. The only
+occurrences that can coalesce are those on \(uv\), for its one color. This gives three or four
+physical edges (Figure~\ref{fig:patterns}).
+
+Fix a physical edge \(e\). For a pattern containing it, some endpoint of \(e\) is a tested center,
+giving at most \(2d\) choices of the tested pair. For any one pair there are at most \(d\) four-edge
+patterns containing \(e\). At \(a=0\) one color is fixed and the other must occur on an actual edge at
+the same center. At \(a=1\) there are at most \(d\) common edge colors even if \(e\) is compulsory. At
+\(a\ge2\) there is only one candidate. This gives \(2d^2\). In a triple the color on \(uv\) is
+compulsory. If \(e=uv\), one pair contributes at most \(d\) completions. If \(e\ne uv\), there is at
+most one completion per candidate pair, because the other common color is determined when \(a=0\) and
+the exclusives are fixed when \(a=1\). The total is at most \(d+2d=3d\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm,
+  required/.style={teal,line width=1.3pt},
+  context/.style={black!55,line width=.6pt}]
+\foreach \shift/\case in {0/{a=0},4.05/{a=1},8.1/{a\ge2}}{
+  \begin{scope}[xshift=\shift cm]
+  \node[center vertex] (u) at (0,0) {\(u\)};
+  \node[center vertex] (v) at (1.35,0) {\(v\)};
+  \node at (.675,-1.03) {\(\case\)};
+  \ifdim\shift pt<8pt
+    \draw[required] (u)--node[below] {\(\gamma\)}(v);
+    \node[tip vertex] (l) at (-.55,.68) {};
+    \node[tip vertex] (r) at (1.90,.68) {};
+    \ifdim\shift pt<1pt
+      \draw[required] (u)--node[left] {\(\beta\)}(l);
+      \draw[required] (v)--node[right] {\(\beta\)}(r);
+    \else
+      \draw[required] (u)--node[left] {\(\alpha\)}(l);
+      \draw[required] (v)--node[right] {\(\beta\)}(r);
+    \fi
+  \else
+    \draw[context] (u)--(v);
+    \foreach \dy/\ix in {.66/1,-.66/2}{
+      \node[tip vertex] (l) at (-.56,\dy) {};
+      \node[tip vertex] (r) at (1.91,\dy) {};
+      \draw[required] (u)--node[left] {\(\alpha_{\ix}\)}(l);
+      \draw[required] (v)--node[right] {\(\beta_{\ix}\)}(r);
+    }
+  \fi
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{Required deletions at \(uv\) are drawn in bold. At left two common colors disappear, with \(\gamma\) on the shared edge. In the middle \(\alpha,\beta\) are exclusive and \(\gamma\) is common. Either pattern uses four edges when the chosen common deletions avoid \(uv\). At right four exclusive occurrences always give four distinct edges.}\label{fig:patterns}
+\end{figure}
+
+\section{Two outgoing edges chosen from lists}\label{sec:lists}
+
+The four-edge lemma lets us choose two edges per high vertex without encoding arbitrary remote
+collisions. We first construct lists of eligible edges, large enough that a head may occur on many
+lists. A capacitated Hall matching then chooses one entry from each list and divides the allowable
+incoming load by the list size.
+
+Balance an orientation of \(G\) by joining the odd-degree vertices in each component to an auxiliary
+vertex, orienting an Euler tour, and deleting the added edges. Orient an already Eulerian component by
+its tour. The indegree and outdegree at each vertex differ by at most one. At each high vertex split
+\(2M\) outgoing edges into two disjoint blocks of size \(M=\lfloor h/4\rfloor\), possible since
+\(\lfloor h/2\rfloor\ge2M\). Each physical candidate belongs to one block and each head occurs in at
+most \(D=\lceil d/2\rceil\) blocks. Distinct edges in a block have distinct heads.
+
+Seek lists of \(k\) distinct eligible edges per block. Require that each head receive at most \(qk\)
+eligible edges and that no configuration of Lemma~\ref{lem:four} whose edges are candidates in
+\emph{distinct} blocks be simultaneously eligible. For a set \(X\) of blocks the \(k|X|\) eligible
+incidences enter at most \(qk\) times each head in \(N(X)\). Hence \(|X|\le q|N(X)|\). Match every
+block to one eligible head using \(q\) copies of each head. The chosen edges form \(H\), of outdegree
+two at each high vertex, indegree at most \(q\), and maximum degree at most \(q+2\). Any configuration
+in \(H\) would occupy distinct blocks and would already be forbidden in the lists.
+Lemma~\ref{lem:four} gives distinct retained palettes at every tested pair. Since \(\mad(H)\le4\),
+Proposition~\ref{prop:budget} gives an edge coloring in \(q+2\) fresh colors for every row below. For
+\(q=5\) we use \(4t-1=7\) with \(t=2\), and for \(q\ge6\) the basic degeneracy bound applies.
+
+\subsection{Existence of the lists}
+
+Assign a uniform \(k\)-subset of its \(M\) edges to the first unset block. Test overflow first. On
+overflowing a head with \(qk\) previous owners, erase the current block and \(r\) uniformly chosen
+others there. Record the head, the other owners and the \(k-1\) remaining entries in each erased list.
+On a newly completed forbidden configuration of size \(j=3,4\), erase its \(j\) blocks. Record the
+configuration and the other \(k-1\) entries in each erased block. Every new failure uses the current
+assignment. Erasure can only destroy failures. The block containing each recorded physical edge is
+known, giving the domains forward. In reverse, adjoining its specified edge to the \(k-1\) others
+recovers each erased list. This applies also to prefixes ending with an incomplete assignment.
+
+Put \(s=\binom Mk\) and use the preceding record count with common weight \(y\). The overload admits
+at most \(M\binom{D-1}r\binom{M-1}{k-1}^{r+1}\) records, each with conditional erasure probability
+\(1/\binom{qk}r\). A pattern of size \(j\) admits at most \(MN_j\binom{M-1}{k-1}^j\) records, with
+\(N_3=3d,N_4=2d^2\), by choosing an edge in the current block, a pattern through it and the remaining
+entries. Substituting \(\binom{M-1}{k-1}/s=k/M\) yields the sufficient test
+\begin{equation}\label{eq:lists}
+ \frac1y+k\frac{\binom{D-1}{r}}{\binom{qk}{r}}
+      \left(\frac{ky}{M}\right)^r
+       +3d\,k^3\left(\frac yM\right)^2+2d^2\,k^4\left(\frac yM\right)^3<1 .
+\end{equation}
+When \(qk\ge D\) overflow is impossible and its term is omitted. For an arbitrary proper seed with
+\(m\) colors in these ranges, \(m\ge d+1\). For \(L=q+2\ge7\), use \(K=m+L\). Then \(C=K-d\ge8\), so
+\(M=\lfloor\lceil(d+C)/2\rceil/4\rfloor\ge d/8\), and \(D-1\le d/2\). With \(h>d\) only cleanup is
+needed. Otherwise it is sufficient that
+\begin{equation}\label{eq:listtail}
+ P+\frac Ed<1,\qquad
+ P=\frac1y+\frac{k(4ky)^r}{(qk)_r},\qquad
+ E=192k^3y^2+1024k^4y^3 .
+\end{equation}
+In Table~\ref{tab:lists} each first degree is exactly \(\lfloor E/(1-P)\rfloor+1\) at the given
+parameters. In every row \(P<1\), \(M\ge k\), \(qk<D\), and \(1<y<s\) at the endpoint, and these
+inequalities persist. Thus the fresh-color counts apply to \emph{every} ordinary seed. The middle nine
+rows of Theorem~\ref{thm:main} follow on adding the costs of the three seeds. The thresholds are those
+of the sufficient test \eqref{eq:listtail} with these witnesses.
+
+\begin{table}[htbp]
+\centering\small
+\caption{List-selection parameters and the first passing degree in \eqref{eq:listtail}.}\label{tab:lists}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(q\)&\(k\)&\(100y\)&\(r\)&Fresh colors&Minimum \(d\)\\
+\midrule
+13&1&132&8&15&\(11{,}655\)\\
+12&1&130&7&14&\(12{,}557\)\\
+11&1&127&6&13&\(14{,}958\)\\
+10&1&123&6&12&\(23{,}567\)\\
+9&2&118&9&11&\(341{,}626\)\\
+8&3&111&11&10&\(4{,}191{,}050\)\\
+7&7&108&19&9&\(96{,}775{,}830\)\\
+6&20&106&36&8&\(6{,}474{,}525{,}340\)\\
+5&105&103&93&7&\(6{,}880{,}606{,}970{,}309\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Five fresh colors for sufficiently large degree}\label{sec:support}
+
+Choosing edges with constant expected load gives little control of an individual overload. We first
+sample a bipartite graph of larger, logarithmic degree and exclude every short configuration that
+could witness equality. Rounding inside that support reduces its maximum degree to five. Since
+avoidance is inherited by subgraphs, rounding may be chosen solely to meet the vertex degree
+constraints.
+
+\begin{lemma}[Sparse support]\label{lem:sparse}
+For \(d\ge2^{57}\), every proper total seed of \(G\) admits a bipartite subgraph \(H\) of maximum
+degree at most five such that \(d_H(v)\ge2\) at each vertex of degree at least \(d/2\), and deletion
+of \(H\) distinguishes all adjacent equal-degree pairs between these vertices on retained colors. For
+\(d\ge2^{50}\) the same conclusion holds with maximum degree six.
+\end{lemma}
+\begin{proof}
+We use the asymmetric Lov\'asz local lemma. For events in independent input variables join two events
+when they share an input. If \(0<x_i<1\) and
+\[
+                  \Pr(E_i)\le x_i\prod_{j\sim i}(1-x_j)
+\]
+for every event, simultaneous avoidance has positive probability. Indeed, condition on avoidance of a
+set of other events. The event \(E_i\) is independent of joint avoidance of its nonneighbors. In the
+conditional probability, drop avoidance of the neighbors from the numerator, after conditioning on the
+nonneighbors. By induction on the size of the conditioning set, restoring the neighbors one at a time
+in the denominator costs at most \(\prod_{j\sim i}(1-x_j)^{-1}\). This bounds the conditional
+probability by \(x_i\), with the case of no conditioned neighbors given directly by independence.
+Multiplication of complementary conditional probabilities proves avoidance. For dependency degree at
+most \(D\ge1\) and common probability bound \(P\), the choice \(x=1/(D+1)\) gives the sufficient
+condition \(eP(D+1)\le1\).
+
+\emph{A cut with controlled crossing degrees.} Write \(n=\lfloor\log_2 d\rfloor\), \(T=Kn\) and
+\(p=T/d\). The letters \(K\) and \(b\) in this proof are the sampling parameters in
+Table~\ref{tab:sparse}. Here \(L\) is the final fresh-color budget and \(a_*=Lb/2\). For the lemma, protect
+all vertices of degree at least \(\alpha d\) with \(\alpha=1/2\). The other rows will be used for the
+corollary.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Parameters for the bipartite support. The last three entries in each row are rounded at \(d=2^{n_{\min}}\). The margin is \(TE-\tfrac7{10}(n+5)-\tfrac{101}{100}(\tfrac14+S)\).}\label{tab:sparse}
+\begin{tabular}{@{}rcrrcrrr@{}}
+\toprule
+\(L\)&\(\alpha\)&\(n_{\min}\)&\(K\)&\(b\)&\(E\)&\(KE\)&Margin\\
+\midrule
+5 & \(1/2\) & 57 & 576 & \(2183/10000\) & 0.0020001301 & 1.15207 & 5.56553\\
+6 & \(1/2\) & 50 & 190 & \(1941/10000\) & 0.0062465899 & 1.18685 & 5.82842\\
+4 & \(2/3\) & 57 & 576 & \(28/100\)     & 0.0033944504 & 1.95520 & 51.34386\\
+3 & \(19/20\) & 50 & 190 & \(39/100\)  & 0.0066565020 & 1.26474 & 9.72258\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Choose a fair vertex cut for which every crossing degree differs from half its original degree by at
+most \(d/65536\). To see that such a cut exists, apply the fair-bit estimate of Lemma~\ref{lem:small}.
+At degree \(j>0\) the failure probability is at most \(2\exp[-2(d/65536)^2/j]\le2\exp[-2d/65536^2]\),
+and at degree zero the event is empty. There are at most \(d^2\) dependent centers. At the lower
+dyadic endpoints,
+\[
+       2d/65536^2\ge (3n+8)\,\tfrac7{10}.
+\]
+Since \(d<2^{n+1}\), \(e<3\) and \(\log2<7/10\), we have \(2e(d^2+1)<2^{3n+8}\), as needed for the
+symmetric local lemma. The left side of the displayed inequality doubles at consecutive lower
+endpoints while the right side increases by \(21/10\). Fix the cut. Put
+\[
+          l=\alpha/2-1/65536,\qquad u=1/2+1/65536.
+\]
+Every crossing degree is at most \(ud\), and at a protected vertex it is at least \(ld\).
+
+\emph{A random support without deletion configurations.}
+Include each crossing edge independently with probability \(p\) to form \(F\). At each vertex forbid
+the event that its degree in \(F\) is greater than \(a_*T\) or, if protected, less than \(bT\). For
+each tested pair forbid each configuration in Lemma~\ref{lem:four} whose edges are all in the crossing
+graph, as a separate event supported on its own edges. Its occurrence probability is \(p^j\) for a
+configuration of size \(j\), even if some edges share a vertex.
+
+The vertex event has probability at most \(2e^{-ET}\), where
+\[
+               E=\min\left\{\frac{(l-b)^2}{2l},
+                              \frac{(a_*-u)^2}{a_*+u}\right\}.
+\]
+Indeed the mean \(\mu\) is at most \(uT\) everywhere and at least \(lT\) when protected, with \(b<l\)
+and \(a_*>u\). The binomial lower-tail exponent \((\mu-L_0)^2/(2\mu)\) increases for \(\mu\ge L_0\),
+and the upper-tail exponent \((U-\mu)^2/(U+\mu)\) decreases for \(\mu\le U\). If the mean vanishes the
+upper event is empty. For positive mean, apply Markov's inequality to the exponential moment, bounded
+by \(\exp(\mu(e^s-1))\) using \(1-p+pe^s\le\exp(p(e^s-1))\) for each edge. Optimize with
+\(s=\log(L_0/\mu)\) or \(s=\log(U/\mu)\), respectively, and use
+\[
+ (1-z)\log(1-z)+z\ge z^2/2,\qquad
+ (1+z)\log(1+z)-z\ge z^2/(2+z).
+\]
+Differentiation gives these inequalities for \(0\le z<1\) and \(z\ge0\), respectively.
+
+Give each vertex event weight \(1/(4d)\) and each configuration event weight \(101p^j/100\). At one
+physical edge the sum of the configuration weights is at most \(S/d\), by Lemma~\ref{lem:four}, where
+\[
+             S=\frac{101}{100}\left(\frac{3T^3}{d}+
+                                            \frac{2T^4}{d}\right).
+\]
+For a vertex event, only adjacent vertex events can share an edge variable, so the sum of its neighbor
+weights is at most \(1/4+S\). A configuration meets at most two vertex events per edge. Its neighbor
+sum is at most
+\[
+             4\left(\frac{2}{4d}+\frac Sd\right)\le \frac1{101}.
+\]
+At the lower endpoints this sum is less than \(4.66\cdot10^{-16}\) for \(n=57\) and
+\(5.38\cdot10^{-14}\) for \(n=50\). The neighboring avoidance factors for a configuration have product
+at least one minus that sum, hence at least \(100/101\). All individual weights are at most \(1/101\),
+and \(\log(1-x)\ge-101x/100\) on this interval. The product for a vertex event is therefore at least
+\(\exp[-101(1/4+S)/100]\).
+
+The required vertex comparison follows from the rational inequalities
+\[
+     TE\ge \tfrac7{10}(n+5)+\tfrac{101}{100}(\tfrac14+S),
+     \qquad KE\ge \tfrac7{10}.
+\]
+Indeed \(\log(8d)<(n+4)\log2\), giving \(2e^{-TE}\le(4d)^{-1}\exp[-101(1/4+S)/100]\).
+Table~\ref{tab:sparse} shows the margins. At \(n=57,50\) the respective values of \(101(1/4+S)/100\)
+round to \(16.70273809,15.01418551\). The five terms of degrees zero through four in the exponential
+series at \(7/10\) already sum to more than two.
+
+Within each dyadic interval \(T\) is constant and \(S\) decreases with \(d\). At consecutive lower
+endpoints the ratio for \(n^4/2^n\) is \((1+1/n)^4/2<1\) from \(n=50\) onward. This also bounds the
+cubic term, and \(n/2^n\) decreases for \(p\). Thus the individual weights and the configuration
+neighbor sums stay within their bounds. The left side of the vertex comparison grows by \(KE\ge7/10\)
+per lower endpoint. The inequalities \(p<1\) and \(2/(bT)\le1\) hold initially and persist. The local
+lemma supplies \(F\).
+
+\smallskip
+\noindent\emph{Bipartite rounding.}\phantomsection\label{sec:round}
+Give every edge of \(F\) weight \(2/(bT)\). Every protected vertex has weighted degree at least two,
+and every vertex has weighted degree at most \(2a_*/b=L\). In any bipartite graph a fractional edge
+vector in \([0,1]\) can be rounded to a subgraph in which every degree lies between the floor and
+ceiling of its \emph{initial} vertex sum. To see this, on a cycle of fractional edges vary the weights
+alternately with opposite signs, stopping at the first integral edge. Bipartiteness makes the cycle
+even, so the sums are preserved. In an acyclic fractional component do the same on a path between two
+leaves. Only the endpoint sums change, each with exactly one fractional summand. Such a sum cannot
+cross an integer before its edge becomes integral. If it reaches an integer at an endpoint, every edge
+there is now fixed. Repetition preserves the original interval at each vertex and fixes at least one
+edge per step.
+
+The resulting \(H\subseteq F\) has the desired degree bounds. Every rounding avoids all the forbidden
+patterns because \(F\) avoids them. Lemma~\ref{lem:four} gives the palette distinctions. By the Hall
+decomposition in Lemma~\ref{lem:small}, \(H\) can be colored with \(L\) fresh colors.
+\end{proof}
+
+The protected set of Lemma~\ref{lem:sparse} includes all vertices at or above the cleanup cutoff for a
+proper \(m\)-color seed and budget \(m+L\). Apply Lemma~\ref{lem:cleanup}. This proves the last two
+rows of Theorem~\ref{thm:main}, and in particular the conversion with \(\chi''(G)+5\) colors. In the
+five-color case the ratio \(5/2\) of the upper to the lower quota is strictly greater than the factor
+two between the largest and smallest protected original degrees. With four colors that slack
+disappears, leading to a restriction on the degrees that need protection.
+
+\begin{corollary}[Degree-sensitive conversion]\label{cor:degree}
+For an \(m\)-color proper total seed and a proposed budget \(m+L\), test equal-degree edges with
+common degree at least \(\lceil(m+L)/2\rceil\). Four fresh colors suffice for \(d\ge2^{57}\) if every
+tested edge has degree at least \(2d/3\) at its endpoints. Three fresh colors suffice for
+\(d\ge2^{50}\) if every such degree is at least \(19d/20\). In particular, at \(d\ge2^{50}\) the
+regular-graph bounds for the three seed classes of Theorem~\ref{thm:main} are \(d+9,d+8,d+7\),
+respectively.
+\end{corollary}
+\begin{proof}
+Use \(L=4\) or \(3\) in the cutoff itself. Impose the lower sampled-degree quota only on endpoints of
+tested edges and generate configurations only for those pairs. The last two rows of
+Table~\ref{tab:sparse} use \(l=\alpha/2-1/65536\) at the stated \(\alpha\). The same rational
+inequalities hold with the displayed margins. The dependency and incidence upper bounds hold for the
+restricted families. Rounding gives \(m+L\) after cleanup. In a regular graph the degree condition for
+\(L=3\) holds at every tested pair.
+\end{proof}
+
+\section{The Joret--Lochet marked-matching transfer}\label{sec:marked}
+
+Joret and Lochet distinguish palettes of incident \emph{edges} in a proper edge coloring \cite{joret}.
+Their construction permits equalities on a matching, then marks one selected edge incident to each bad
+edge. For total colorings a vertex label can be represented by an extra incident edge. Tracking that
+label directly in the reconstruction removes the need for the auxiliary paths, and two recorded
+incidences suffice to decode a collision.
+
+\subsection{Projection from a padded graph}
+
+We specify which parts of the edge-coloring result are used. In the version posted in 2018 and
+published in 2020, Lemma~3 gives the large-vertex conclusion, Lemma~4 gives admissibility and the
+structural invariants, and Lemma~5 recolors and marks the edges \cite[\S\S2--3]{joret}. Write
+\(M=d+4\) and \(b'=\lfloor M/2\rfloor-1\). Their cutoff is defined as
+\(\lceil(1/2-\varepsilon)M\rceil\). We use \(b'\) for their large-vertex argument at this \(M\) and
+check its size estimates below.
+
+Attach a private path \(vxyz\) at every original vertex \(v\). In the edge coloring of the augmented
+graph give \(vx\) the old label \(f(v)\), and extend properly along \(xyz\) with old colors. Add a
+disjoint properly colored \(M\)-star. The new maximum degree is \(M\), and all colors fit in an
+allowed alphabet of size \(M+2\). For a seed of size at most \(d+a\), \(a=6,5,4\), use only the
+\(d+a\) allowed old names throughout, adding unused names within this alphabet if necessary. The star
+needs just \(M\le d+a\) colors.
+
+There is no isolated edge in the augmented graph or in the subgraph induced by vertices of degree
+below \(b'\), in the range considered. Each private triple contains the path \(xyz\), each small
+original vertex joins its triple, and the small star leaves are isolated vertices of the small
+subgraph. Hence the contraction of \cite[\S2]{joret} is vacuous, its condition~(1) on isolated
+small--small edges holds, and its Bad Event~2 involving a fragile edge cannot occur. The large-vertex
+stage uses the old coloring for properness, retained colors, and this condition.
+
+An original vertex of degree \(j\) has augmented degree \(j+1\). For \(j\ge b'\) take its \(b'\)
+eligible neighbors entirely among original neighbors. Its small private neighbor makes no choice. At
+\(j=b'-1\) it already counts as large after padding and may select its marker \(vx\). Every pair
+requiring total-palette protection has original endpoint degrees at least \(b'\), so its markers
+survive. In Lemma~5 of \cite{joret} an endpoint \(u\) of a remaining bad edge \(uv\) marks \(uw\) with
+\(w\in U^+(u)\), \(w\ne v\), where \(U^+(u)\) is its chosen pair. In particular \emph{each mark was
+already selected}. The invariants make the marks a matching with exactly one marked incidence at each
+bad edge. For \(q=13\), the selected graph has outdegree at most two and maximum degree 15.
+Proposition~\ref{prop:budget} gives 15 fresh colors there, followed by one new color on the marks.
+
+Remove the auxiliary graph and restore the original vertex labels. Properness holds even at vertices
+whose markers changed, since changed original edges use fresh colors. At each required endpoint the
+protected marker supplied exactly its original vertex label. The augmented edge palette is therefore
+the projected total palette, retaining the distinction. Lemma~\ref{lem:cleanup} completes the coloring
+without a low-edge stage on the augmented graph.
+
+For the numerical threshold put \(s'=\binom{b'-13}{2}-3b'\). The admissibility count uses \(M+\lfloor
+b'/2\rfloor\le3b'\), valid in this range. Since \((M-3)/2\le b'\le M/2\),
+\[
+        s'\ \ge\ (M-29)(M-31)/8-3M/2\ \ge\ M^2/8-10M .
+\]
+The four surviving record counts have respective upper bounds
+\[
+       \frac{M^{28}}{2^{15}13!},\qquad 16M^5,\qquad 256M^7,\qquad 64M^9.
+\]
+Indeed the load row costs at most \(b'\binom{M}{13}(b'-1)^{14}\) and the adjacent-bad-pair row at most
+\(2M^3\cdot64\binom{b'}2\). For the fourth event of \cite{joret}, the product
+\(4M^4\cdot2^{10}b'\binom{b'}2\) gives the factor \(2^{12}\) before substituting \(b'\le M/2\). For
+its fifth event multiply the individual encodings \(2M^5\) and \(2^{10}b'^2\binom{b'}2\), yielding the
+stated upper bound directly. With the respective reset lengths \(14,3,4,5\), the weighted count
+derived below, with \(x=A/M^2\), gives the test
+\[
+       \frac1A+\frac{A^{13}}{2^{15}13!}
+             +\frac{10+16A^2+256A^3+64A^4}{M}<\frac18 .
+\]
+At \(A=35/4\) the first passing integer is \(M=263{,}782{,}528\), corresponding to original degree
+\(d=263{,}782{,}524\). Here \(s'>0\) and \(0<x<1\). This gives the padded \(d+22\) bound and the
+corresponding one- and two-color seed improvements.
+
+\subsection{Direct selection and two-bit reconstruction}
+
+On \(G\) itself, put \(b=\lfloor d/2\rfloor\). At each vertex of degree at least the actual cleanup
+cutoff \(h\) fix \(b\) original neighbors as its pool. Such a vertex will choose an unordered pair
+\(U^+(v)\) from its pool, and other vertices choose nothing. Forbid reciprocal choices, so every
+selected edge has one owner. Keep the vertex label in the retained palette. A tested equal-degree high
+edge is \emph{finished} when all high variables at its endpoints and their neighbors are set. It is
+\emph{bad} if then its two retained palettes coincide.
+
+At the first unset vertex \(u\), draw uniformly among the first \(s\) admissible pairs in a fixed order, where
+\[
+                            s=\binom{b-q}{2}-d.
+\]
+Exclude incoming owners at \(u\), of which there are at most \(q\). Also exclude assignments creating
+an incident bad edge. For such an edge, ignore its shared color at both ends. Equality now determines
+the deleted edges off the shared edge and hence the outgoing choices after omitting known incoming
+selections. The size two determines membership of the partner. Thus at most one pair is excluded per
+possible incident edge, and at least \(s\) choices remain.
+
+Maintain the incoming cap \(q\) and require the bad edges to be a matching. For endpoints \(w,x\) of
+\emph{different} bad edges also require the sets \(\{w\}\cup U^+(w)\) and \(\{x\}\cup U^+(x)\) to be
+disjoint. At each step test the following four rows in order, resolving ties in fixed order. In every
+reset erase the current variable at \(u\) as well as the indicated other variables. We retain the
+event numbering of \cite{joret} to identify the three collision rows.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resets for the direct selection. The last two columns determine the erased domain from the previous domain and the record.}\label{tab:resets}
+\begin{tabularx}{\linewidth}{@{}cYll@{}}
+\toprule
+Type & Failure & Erase besides \(u\) & Recorded centers\\
+\midrule
+1 & Load \(q+1\) at \(z\) & \(r\) other owners & \(z\), those \(r\) owners\\
+3 & Adjacent bad edges \(vw,wx\) & \(v,x\) & \(v,w,x\) in order\\
+4 & Disjoint bad \(vw,xy\), \(x\in U^+(w)\) & \(v,w,y\) & \(v,w,x,y\)\\
+5 & Disjoint bad \(vw,xy\), \(z\in U^+(w)\cap U^+(x)\) outside the four centers & \(v,w,x,y\) & \(v,w,x,y,z\)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Select the \(r\) other owners uniformly in the load row. In a collision row a newly finished bad edge
+touches a neighbor of \(u\), and admissibility excludes \(u\) itself from all bad edges. For type~3
+order the edges so \(u\) neighbors \(v\) or \(w\). At type~5 name a newly finished edge first. At
+type~4 any of the four centers may neighbor \(u\). If closed choice sets of disjoint bad edges
+intersect at a center, renaming endpoints gives type~4. An intersection outside the centers gives type~5. Its
+external \(z\) may equal \(u\). A previously finished edge cannot change on assigning \(u\). Erasing
+\(u\) undoes each new violating structure, and any other affected finished edge becomes unfinished.
+This proves the invariants.
+
+At termination choose one endpoint \(w\) of each bad edge and mark an outgoing edge at \(w\) avoiding
+its partner. The closed-set condition makes the marks disjoint and puts the marking color at exactly
+one endpoint of each bad edge. With two outgoing choices and incoming cap \(q\), color the selected
+edges in \(q+2\) fresh colors by Proposition~\ref{prop:budget} (all parameters below have \(q\ge10\)).
+Recolor the marks in one more color. Earlier differences on retained old names persist. This gives a
+conversion with \(q+3\) fresh colors after cleanup.
+
+\emph{Decoding collisions.} To recover an erased endpoint \(v\) against a known \(w\), ignore \(vw\).
+For each other edge at \(v\), absence of its old color at \(w\) identifies its deletion. Discard
+already known incoming choices at \(v\), and complete to two outgoing choices with \(w\) if necessary.
+\begin{itemize}
+\item In type~3 record the current pair and just two flags, whether \(x\) chose \(w\) and whether
+\(x\) chose \(v\). These determine the influence of \(x\) on the reference palette at \(w\) and on the
+incoming choices at \(v\). Recover \(v\) against \(w\). With \(v\) now known, recover \(x\) against
+\(w\) without another flag (Figure~\ref{fig:bits}).
+\item In type~4 restore \(u,w\) by recording the current pair and \(w\)'s other choice besides \(x\).
+The variable at \(x\) is known. In type~5 also restore \(x\), recording the other choices of \(w,x\)
+besides \(z\). In both rows record only whether \(y\) chose \(w\) and whether it chose \(v\). Recover
+\(v\) against \(w\), then \(y\) against \(x\). A flag on a nonexistent edge is false.
+\end{itemize}
+In type~1 record the other neighbor besides \(z\) for every erased pair. Read the domains forward from
+Table~\ref{tab:resets}. In reverse, after restoring a step, remove the just-assigned \(u\)
+\emph{before} reading the rank of its choice in the reconstructed prior admissible list. This recovers
+the input rank as well as the random erased subset. Two flags are paid for once for the two dependent
+reconstructions.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,choice/.style={-{Stealth[length=1.8mm]},teal,line width=.9pt},
+  en/.style={fill=white,inner sep=1.1pt,text=black}]
+\node[center vertex] (v) at (0,0) {1};
+\node[center vertex] (w) at (3.3,0) {0};
+\node[center vertex] (x) at (1.65,-1.12) {4};
+\node[center vertex] (a) at (-1.45,.66) {3};
+\node[center vertex] (b) at (-1.45,-.66) {8};
+\node[center vertex] (c) at (3.85,-1.58) {5};
+\node[center vertex] (d) at (4.8,.64) {9};
+\draw[black!55,densely dotted] (v)--node[above,en]{shared edge}(w);
+\draw[choice] (v)--node[en]{4}(a);
+\draw[choice] (v)--node[en]{9}(b);
+\draw[choice] (w)--node[en]{5}(c);
+\draw[choice] (w)--node[en]{9}(d);
+\draw[choice] (x)--node[en]{5}(v);
+\draw[choice] (x)--node[en]{4}(w);
+\draw[choice] (c)--node[en]{9}(x);
+\end{tikzpicture}
+\caption{A type-3 reset in the cyclic \(K_{17}\) seed. Arrows show chosen edges at the three centers and their old colors. Vertices \(v=1,w=0,x=4\) all lose \(\{4,5,9\}\). Both flags are true because 4 chose 0 and 1. They allow the decoder to restore \(\{3,8\}\) at 1 before restoring \(\{0,1\}\) at 4.}\label{fig:bits}
+\end{figure}
+
+The effective record counts \(W_j\), including the conditional erasure probability in the load row,
+have the following bounds. The subscript \(j\) denotes the number of variables erased.
+\[
+\begin{array}{@{}cll@{}}
+\toprule
+\text{Type} & j & \text{Upper bound}\\
+\midrule
+1&r+1& b\binom{d-1}{r}(b-1)^{r+1}/\binom qr\\[2pt]
+3&3& 2d^3\cdot4\binom b2\\[2pt]
+4&4& 4d^4\cdot4(b-1)\binom b2\\[2pt]
+5&5& 2d^5\cdot4(b-1)^2\binom b2\\
+\bottomrule
+\end{array}
+\]
+The factors \(2,4,2\) specify the position of a center adjacent to \(u\). Once that position is
+chosen, the remaining centers are reached along the displayed edges, through \(z\) in type~5. The
+factor four accounts for both bits. Substituting \(b\le d/2\) gives \(d^5,d^7,d^9/4\) for the three
+collision bounds and \(d^{2r+2}/[2^{r+2}(q)_r]\) for the load bound.
+
+Starting with all variables unset, a history of \(T\) steps erases at most \(T\) variables in total,
+since the difference is the terminal occupancy. Weight the records by \(x^j\) for \(0<x<1\), including
+weight one for acceptance. Removing those factors costs at most \(x^{-T}\). With a fixed finite
+terminal-state factor, the injection bounds the probability of such histories by a constant times
+\(\big[(1+\sum_j W_jx^j)/(sx)\big]^T\). Thus \((1+\sum_j W_jx^j)/x<s\) suffices. Since
+\(b\ge(d-1)/2\), \(s\ge d^2/8-(q+3)d/2\). Putting \(x=A/d^2\) yields the sufficient inequality
+\begin{equation}\label{eq:marked}
+       \frac1A+\frac{A^r}{2^{r+2}(q)_r}
+         +\frac{(q+3)/2+A^2+A^3+A^4/4}{d}<\frac18 .
+\end{equation}
+
+\begin{table}[htbp]
+\centering\small
+\caption{First passing degree of \eqref{eq:marked} at the specified parameters. The final marking color is included in the fresh-color column.}\label{tab:marked}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(q\)&\(r\)&\(100A\)&Fresh colors&Minimum \(d\)\\
+\midrule
+10&6&936&13&\(3{,}586{,}741\)\\
+11&7&958&14&\(258{,}716\)\\
+12&8&980&15&\(178{,}261\)\\
+13&9&997&16&\(156{,}055\)\\
+14&9&1010&17&\(148{,}182\)\\
+15&10&1015&18&\(145{,}364\)\\
+16&11&1017&19&\(144{,}400\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In each row of Table~\ref{tab:marked}, \(b>q+2\), \(s>0\) and \(0<x<1\). Each predecessor fails the
+same test and the left side decreases thereafter. In particular \(q=13\) proves \(d+22\) from
+\(d=156{,}055\) by the direct marked-matching method. Removing the padding changes lower-order terms.
+The two-bit record and the partial random erasure reduce the main record counts. The three smaller
+thresholds in the last rows cost 17, 18 and 19 new colors. The all-degree construction of
+Section~\ref{sec:parity} already gives \(d+22\) below these thresholds.
+
+\section{Obstructions to local repair, factors and matchings}\label{sec:examples}
+
+The selection arguments control which old colors disappear at adjacent vertices. The following
+examples show what can happen if one instead reduces the number of bad edges one move at a time,
+prescribes only the deleted degrees, or recolors just one matching. Throughout this section a bad edge
+has equal total palettes at its endpoints.
+
+\subsection{A strict-descent trap on a tree}
+
+For every \(d\ge C\ge3\) there is a tree of maximum degree \(d\) with a proper total coloring in
+\(K=d+C\) colors having exactly one bad edge. Every proper recoloring of a single vertex or edge in
+that alphabet leaves at least one bad edge.
+
+Put \(A=\{0,\ldots,d\}\), \(F=\{d+1,\ldots,d+C-1\}\) and fix \(p\in F\). Join two roots \(u,v\) of
+labels 0 and 1 by an edge of color 2. Attach \(d-1\) new neighbors to each root, giving their spokes
+exactly the colors of \(A\) other than 2 and the root label. Label the spoke neighbors from \(F\),
+using every label and using \(p\) precisely once on each side. This is possible since \(d-1\ge
+C-1\ge2\). At every such neighbor \(x\) attach one pendant edge of each color in
+\(F\setminus\{f(x)\}\), each ending in a leaf labeled 0.
+
+The coloring is proper and both roots see \(A\). The spoke neighbors have degree \(C-1\), strictly
+between 1 and \(d\), so \(uv\) is the only bad edge. At each root its incident edge colors and
+neighbor labels together exclude every other label. The two ends of each spoke together see all \(K\)
+colors, freezing the spoke. A change on \(uv\) makes the same substitution in both root palettes.
+Every other single change leaves both palettes intact.
+
+There is a two-move escape. Let \(x\) be the unique \(p\)-labeled neighbor of \(u\). Give \(x\) any
+label in \(A\) different from 0 and the color of \(ux\), then label \(u\) with the newly freed \(p\).
+The successive bad-edge counts are \(1,1,0\). A single maximal Kempe switch in the total graph also
+works. The \((0,p)\)-component at \(u\) consists precisely of \(u,x\) and the leaves at \(x\). Their
+incident edges avoid both colors, and the indicated vertices are the only neighboring vertices with
+either label. Interchanging 0 and \(p\) on that component distinguishes the roots. Thus the
+obstruction concerns strict descent inside a fixed, fully used alphabet.
+
+\subsection{A near-factor leaving quadratically many bad edges}
+
+Blow up each vertex of \(C_6\) to an independent block of size \(m\), replacing each cyclic join by
+\(K_{m,m}\). Give block \(i\) vertex label \(i\bmod 3\). Each vertex has degree \(d=2m\). In each of the joins
+\(01,23,45\), color the identity perfect matching with the third vertex-label color. Together these
+edges form a spanning 1-factor. The complement is bipartite and \((d-1)\)-regular. Its
+perfect-matching decomposition uses \(d-1\) disjoint new colors, each visible at every vertex.
+
+In cyclic order the intersections of the six palettes with the vertex alphabet are
+\[
+ \{0,2\},\quad\{1,2\},\quad\{1,2\},\quad
+ \{0,1\},\quad\{0,1\},\quad\{0,2\}.
+\]
+Precisely the joins \(12,34,50\) are bad, giving \(3m^2\) bad edges. For even \(m\), put vertex \(j\)
+of block \(i\) on the side of the cut determined by \(i+j\bmod2\). Every matching edge crosses and
+every crossing degree equals \(m\). The cut is exactly balanced and the spanning factor has the
+permitted rank \(k-2=1\). At \(m=64\) this meets the small-chromatic seed condition with \(d=128\),
+yet \(12{,}288\) edges have equal endpoint palettes.
+
+\subsection{A matching and an alternating path on the same seed}
+
+On \(K_n\) for odd \(n\ge3\), use the vertex labels \(f(i)=2i\) and edge colors \(c(ij)=i+j\) in
+\(\mathbb Z_n\). Multiplication by two permutes \(\mathbb Z_n\), the coloring is proper, and every
+palette is \(\mathbb Z_n\). If changes are confined to a matching, both ends of any changed edge lose
+the same old name and gain the same new one. The empty change leaves all palettes equal.
+
+On this seed, recoloring the path \(0,1,\ldots,n-1\) alternately in two fresh colors succeeds. Its
+removed colors \(2i+1\) for \(0\le i<n-1\) are distinct. Each vertex is identified by the set of one
+or two old path colors it loses, including both endpoints when \(n=3\). The obstruction to a matching
+therefore gives no lower bound of 16 on the cost of a more general edge modification.
+
+\section{Comparisons, boundary cases and verification}\label{sec:endpoints}
+
+\paragraph{Bounds in the literature.}
+For an integer \(C\), the inequality \(\lceil(5d+8)/3\rceil\le d+C\) holds exactly when \(2d\le3C-8\).
+Thus the last degrees covered by this comparison for \(C=22,21,20\) are \(29,27,26\). Vu\v{c}kovi\'c's
+separate \(2d-1\) bound applies for \(d\ge4\) \cite{vuckovic}. The ceiling bound is also recorded in
+\cite{huo}. The finite certificates in Section~\ref{sec:finite} start at \(d=C\), independently of
+these comparisons. In the middle range, for example, Table~\ref{tab:main} gives \(d+19\) at
+\(16{,}000\) and \(d+15\) at \(300{,}000{,}000\).
+
+Where the bounds of Molloy--Reed and Coker--Johannson both apply, their combination gives
+\(d+10^{26}+84\) \cite{molloy,coker}. Coker and Johannson's qualitative constant-gap theorem already
+gives an absolute additive constant over \(d\). Their numerical conversion is \(\chi''(G)+84\) at
+\(d\ge\exp(10^{58})\). Lemma~\ref{lem:sparse} converts an arbitrary seed with five fresh colors at
+\(d\ge2^{57}\). Hatami and Joret--Lochet distinguish edge palettes on graphs without isolated edges at
+large maximum degree \cite{hatami,joret}. Two unequal edge palettes can become equal when different
+vertex labels fill the missing colors. Section~\ref{sec:marked} explains the passage to total
+palettes. The optimal universal conversion cost and the unrestricted conjecture \(\avd(G)\le d+3\)
+remain open. The triangle has \(\chi''(K_3)=3\) and \(\avd(K_3)=5\), a gap of two above its optimal
+ordinary seed.
+
+For fixed positive integer \(r\) and fixed \(0<\varepsilon\le1\), Przyby{\l}o's Theorem~9 treats pairs
+at distances \(1,\ldots,r\) under \(\delta(G)\ge\varepsilon d\) and sufficiently large \(d\)
+\cite{przybylo}. Its bound is \(d+C_1+C_2\), where \(C_1\) is the additive constant for ordinary total
+coloring and \(C_2\le\varepsilon^{-2}(7r+170)+r+5\). Section~4 of that paper starts from an ordinary
+coloring and budgets \(\lfloor\varepsilon^{-2}(7r+170)+r+5\rfloor\) further colors. This allowance
+equals 183 for \(r=\varepsilon=1\). In Lemma~\ref{lem:four}, adjacency enters through the single edge
+shared by the two tested centers.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Boundary cases for the maximum degree. All components may use the same alphabet.}\label{tab:small}
+\begin{tabularx}{\linewidth}{@{}cY@{}}
+\toprule
+\(d\) & Coloring and distinction\\
+\midrule
+0 & The null graph admits the empty assignment. One color suffices for a nonempty set of isolated vertices. Isolates impose no palette comparison.\\
+1 & Give each isolated edge and its endpoints three different colors. Its endpoint palettes share the edge color and differ in their labels. Three colors are necessary if an edge exists.\\
+2 & The total graph has maximum degree at most four. Greedy total coloring uses at most five colors and \(2d<5\) permits cleanup everywhere. Five is sharp on the triangle.\\
+3 & The subcubic bound gives six colors \cite{hulgan}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Components, parity and dependencies.}
+Use the global \(d\) and alphabet on disconnected graphs. Loads and readiness are local to components,
+and the terminal-state bound and local lemma apply to any finite number of components. Low vertices
+satisfy the strict inequality \(2j<K\). A vertex with \(2j=K\) is high. The finite certificates
+recompute \(h=\lceil K/2\rceil\) for each of the three seeds. Table~\ref{tab:small} treats the lowest
+degrees explicitly.
+
+Lemma~\ref{lem:seed} uses Vizing's edge-coloring theorem, reserving zero in Class~1.
+Lemma~\ref{lem:small} includes the list-coloring argument on the bipartite subgraph.
+Proposition~\ref{prop:budget} uses Vizing's adjacency lemma for the 16-color bound and for the marked
+matching. Its \(4t-1\) density refinement gives the seven-color list row, while Woodall gives the
+stronger general density comparison. The five- and six-color supports use bipartite edge coloring. In
+the padded construction a vertex of original degree \(b'-1\) may select its marker and one of degree
+\(b'\) keeps it. The stated padded threshold is for \(M=d+4\). The direct construction works on
+original degrees.
+
+\paragraph{Scope of the computations.}
+The standard-library program \code{verify_avd_tcc.py} evaluates the 5,937 finite certificates of
+\eqref{eq:parity} as rational numbers. It checks both ordered-slot tails, including \(845\) and
+\(844\) for the sharper one. For \eqref{eq:listtail}, the padded inequality and \eqref{eq:marked} it
+computes each integer threshold, tests strict success there and failure at its predecessor, and checks
+equality with the tabulated integer. At the dyadic endpoints it checks the rational inequalities,
+weight bounds and monotonicity factors of Lemma~\ref{lem:sparse} and Corollary~\ref{cor:degree}. In
+the fixed-pool comparison, floating point proposes brackets. Rational values and convex supporting
+tangents certify the pass or failure at each degree.
+
+The 31 complete coloring runs start with supplied proper edge colorings and vertex labels, apply
+Lemma~\ref{lem:seed}, select and color edges, perform cleanup, and inspect properness and every
+adjacent palette. They include odd cliques, a regular cover, Class~1 bipartite graphs, a component
+with a pendant path, isolated edges and isolates. The suite records 124 single-pivot augmentations
+in the seed construction. Selection in these runs gives \(1{,}727\) accepted assignments, 40
+duplicates, two overloads and one remote collision. Three runs use the tabulated profile for the seed
+and degree, including a forced overload with head-dependent erasure size. The small-chromatic run
+begins with a seed already within budget.
+
+A separate tree on 36 vertices has maximum degree six and forces one augmentation with two pivots. A
+root labeled 6 has five neighbors \(p_i\) labeled \(i\) on edges of color \(i\), \(1\le i\le5\). Each
+\(p_i\) is joined by a color-0 edge to a head labeled 6. Each head has five leaf edges colored
+\(1,\ldots,5\) with respective leaf labels \(1,2,3,4,0\). At the overloaded root \(c=0\), and each
+possible first receiving head has load four. The run checks the resulting coloring on all 35 edges.
+
+Forward-domain and backward-value replays give the counts in Table~\ref{tab:replay}. Six completed
+list selections also build a capacitated matching and check the final coloring. The base
+marked-matching tests use whole clique neighborhoods and ranks in the full currently admissible list.
+They exercise the record decoder on those finite alphabets. The selection proof at the stated
+thresholds uses the first \(s\) admissible pairs. Of the six base collision records, five have bits
+\((0,0)\) and one of type~4 has \((1,0)\).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Record replays. Each type count refers to a single assignment step.}\label{tab:replay}
+\begin{tabularx}{\linewidth}{@{}lrY@{}}
+\toprule
+Selection & Total & Record counts\\
+\midrule
+Exclusive or & \(8{,}262\) & \(4{,}682\) accepted, \(2{,}744\) overloads, \(743\) duplicates, \(66\)
+remote and \(27\) incident collisions\\
+Block lists & \(5{,}631\) & \(3{,}985\) accepted, \(164\) overloads, \(1{,}218\) three-edge and
+\(264\) four-edge configurations\\
+Marked matching & \(2{,}600\) & \(2{,}264\) accepted, \(330\) overloads, one type~3, four type~4 and
+one type~5\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+An additional cyclic \(K_{17}\) example contributes 16 accepted assignments and one type-3 collision
+with both bits true. Keep the cyclic labels at \(w=0,v=1,x=4\) and assign distinct fresh labels to the
+others. Figure~\ref{fig:bits} gives the three center choices. Every outsider chooses the next two
+outsiders in cyclic order except that 5 chooses 4 and its next outsider. There are no reciprocal
+choices. The three centers lose the same three old colors and form the only bad triangle. With
+\(u=16\) restored first, the decoder recovers the pairs \(\{3,8\}\) at 1 and \(\{0,1\}\) at 4, and
+checks the recovered input ranks.
+
+Of 655 eligible local deletion subsets on three small examples, 650 have \(a=0\), one has \(a=1\) and
+four have \(a=2\). Exactly 40 leave equal retained palettes, all in the first group. Two double stars
+test positive containment in the other groups. Give their centers labels 1 and 2, their shared edge
+color 0, and their leaves label 9. With respective spoke colors \((2,3),(1,4)\), deleting colors
+\(0,3,4\) leaves \(\{1,2\}\). With spoke colors \((2,3,4),(1,5,6)\), deleting \(3,4,5,6\) leaves
+\(\{0,1,2\}\). The required sets contain three and four physical edges, respectively. Further checks
+cover both sides of the marker boundary, 15 strict-descent trees and their Kempe components, four
+near-factors, and 80 bipartite rounding instances generated with fractional edge weights. A separate
+bipartite cover of \(K_9\) checks the final palette implication with integral starting weights.
+
+Run the verifier with ordinary Python assertions enabled, for example with \code{python3 -B
+verify_avd_tcc.py}. It passes under Python 3.8.10 and 3.12.14. The numerical certificates and finite
+replays are script-checked. The augmentation for arbitrary graphs, injection for unrestricted
+histories, structural bounds and extension to the infinite tails are proved in the text.
+Sections~\ref{sec:parity}, \ref{sec:lists} and \ref{sec:marked} give existence and almost-sure
+termination for each finite graph. In Section~\ref{sec:support} the local lemma gives a good cut and a
+good support, both findable by finite enumeration. A uniform deterministic polynomial running-time
+bound would require a further argument.
+
+\paragraph{Author contributions and use of AI.}
+Peiwei Wu and Qian Peng conceived the research program, formulated the problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+
+\bibitem{bruhn}
+H.~Bruhn, L.~Gellert and R.~Lang,
+\doi{10.37236/6042}{Chromatic index, treewidth and maximum degree},
+\emph{Electron. J. Combin.} \textbf{25} (2018), no.~2, P2.23.
+
+\bibitem{coker}
+T.~Coker and K.~Johannson,
+\doi{10.1016/j.disc.2012.04.006}{The adjacent vertex distinguishing total chromatic number},
+\emph{Discrete Math.} \textbf{312} (2012), no.~17, 2741--2750.
+
+\bibitem{galvin}
+F.~Galvin, \doi{10.1006/jctb.1995.1011}{The list chromatic index of a bipartite multigraph},
+\emph{J. Combin. Theory Ser. B} \textbf{63} (1995), no.~1, 153--158.
+
+\bibitem{hatami}
+H.~Hatami, \doi{10.1016/j.jctb.2005.04.002}{\(\Delta+300\) is a bound on the adjacent vertex
+distinguishing edge chromatic number},
+\emph{J. Combin. Theory Ser. B} \textbf{95} (2005), no.~2, 246--256.
+
+\bibitem{henderson}
+M.~Henderson, A.~J.~W. Hilton and R.~Mary Jeya Jothi,
+Bounds related to the edge-list chromatic and total chromatic numbers of a simple graph,
+\href{https://arxiv.org/abs/2004.01848}{arXiv:2004.01848} (2020, revised 2022).
+
+\bibitem{hulgan}
+J.~Hulgan, \doi{10.1016/j.disc.2008.06.002}{Concise proofs for adjacent vertex-distinguishing total
+colorings},
+\emph{Discrete Math.} \textbf{309} (2009), no.~8, 2548--2550.
+
+\bibitem{huo}
+J.~Huo, S.~Wen, Y.~Chen and M.~Li,
+\doi{10.3390/axioms12121132}{Neighbor distinguishing colorings of graphs with the restriction for maximum average degree},
+\emph{Axioms} \textbf{12} (2023), no.~12, 1132.
+
+\bibitem{joret}
+G.~Joret and W.~Lochet,
+\doi{10.1137/18M1200427}{Progress on the adjacent vertex distinguishing edge coloring conjecture},
+\emph{SIAM J. Discrete Math.} \textbf{34} (2020), no.~4, 2221--2238.
+Preprint \href{https://arxiv.org/abs/1804.06104}{arXiv:1804.06104} (2018).
+
+\bibitem{molloy}
+M.~Molloy and B.~Reed, \doi{10.1007/PL00009820}{A bound on the total chromatic number},
+\emph{Combinatorica} \textbf{18} (1998), no.~2, 241--280.
+
+\bibitem{przybylo}
+J.~Przyby{\l}o, \doi{10.37236/5481}{Distant set distinguishing total colourings of graphs},
+\emph{Electron. J. Combin.} \textbf{23} (2016), no.~2, P2.54.
+
+\bibitem{vizing}
+V.~G.~Vizing,
+\href{https://www.tu-ilmenau.de/fileadmin/Bereiche/MN/komgra/BackMatterWiley.pdf}{Critical graphs with a given chromatic class},
+\emph{Diskret. Analiz} \textbf{5} (1965), 9--17.
+
+\bibitem{vuckovic}
+B.~Vu\v{c}kovi\'c,
+\doi{10.1016/j.disc.2017.10.011}{An improved upper bound on the adjacent vertex distinguishing total chromatic number of graphs},
+\emph{Discrete Math.} \textbf{341} (2018), no.~5, 1472--1478.
+
+\bibitem{woodall}
+D.~R.~Woodall,
+\doi{10.1002/jgt.20259}{The average degree of an edge-chromatic critical graph II},
+\emph{J. Graph Theory} \textbf{56} (2007), no.~3, 194--218.
+
+\bibitem{erratum}
+D.~R.~Woodall,
+\doi{10.1002/jgt.22501}{Erratum: The average degree of an edge-chromatic critical graph II},
+\emph{J. Graph Theory} \textbf{92} (2019), no.~4, 488--490.
+
+\bibitem{zhang}
+Z.~Zhang, X.~Chen, J.~Li, B.~Yao, X.~Lu and J.~Wang,
+\doi{10.1360/03YS0207}{On adjacent-vertex-distinguishing total coloring of graphs},
+\emph{Sci. China Ser. A Math.} \textbf{48} (2005), no.~3, 289--299.
+
+\end{thebibliography}
+\end{document}

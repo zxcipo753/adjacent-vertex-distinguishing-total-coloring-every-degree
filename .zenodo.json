@@ -1,0 +1,97 @@
+{
+  "title": "Adjacent-vertex-distinguishing total coloring in every degree",
+  "resource_type": {
+    "id": "publication-preprint"
+  },
+  "publication_date": "2026-12-09",
+  "version": "1.0.0",
+  "publisher": "Zenodo",
+  "creators": [
+    {
+      "person_or_org": {
+        "type": "personal",
+        "given_name": "Peiwei",
+        "family_name": "Wu",
+        "identifiers": [
+          {
+            "scheme": "orcid",
+            "identifier": "0009-0008-3096-1669"
+          }
+        ]
+      },
+      "affiliations": []
+    },
+    {
+      "person_or_org": {
+        "type": "personal",
+        "given_name": "Qian",
+        "family_name": "Peng",
+        "identifiers": [
+          {
+            "scheme": "orcid",
+            "identifier": "0009-0009-2486-2485"
+          }
+        ]
+      },
+      "affiliations": []
+    }
+  ],
+  "contributors": [
+    {
+      "person_or_org": {
+        "type": "personal",
+        "given_name": "Qian",
+        "family_name": "Peng",
+        "identifiers": [
+          {
+            "scheme": "orcid",
+            "identifier": "0009-0009-2486-2485"
+          }
+        ]
+      },
+      "affiliations": [],
+      "role": {
+        "id": "contactperson"
+      }
+    }
+  ],
+  "description": "Every finite simple graph of maximum degree d admits an adjacent-vertex-distinguishing total coloring with at most d + 22 colors. The bound is d + 21 for graphs of chromatic index d and d + 20 in the presence of an ordinary total coloring with d + 4 colors. Augmenting paths of blank edges give ordinary seeds. Exclusive-or edge selection with partial random erasure controls the incoming loads. Forbidding three- and four-edge deletion patterns and matching from block lists give a sequence of bounds reaching d + 13 for d at least 6,880,606,970,309. Rounding a sampled bipartite support gives d + 12 for d at least 2^50. For d at least 2^57, five additional colors suffice for any ordinary total coloring, giving d + 11 in general, d + 10 for Class 1 graphs, and d + 9 with a d + 4 seed. On regular graphs three additional colors suffice for d at least 2^50. A direct two-bit marked-matching construction gives d + 22 for d at least 156,055.",
+  "additional_descriptions": [
+    {
+      "type": {
+        "id": "other"
+      },
+      "description": "Correspondence to Qian Peng (qianpeng@student.unimelb.edu.au)."
+    }
+  ],
+  "subjects": [
+    {
+      "subject": "Adjacent-vertex-distinguishing total coloring"
+    },
+    {
+      "subject": "Graph coloring"
+    },
+    {
+      "subject": "Entropy compression"
+    },
+    {
+      "subject": "Bipartite rounding"
+    },
+    {
+      "subject": "05C15"
+    }
+  ],
+  "languages": [
+    {
+      "id": "eng"
+    }
+  ],
+  "rights": [
+    {
+      "id": "cc-by-4.0"
+    },
+    {
+      "id": "mit"
+    }
+  ]
+}
